@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { fmt, sumItems, timeLabel, dayLabel, dayKey, toLocalInput } from '../lib.js';
 import { Icon } from '../ui.jsx';
@@ -149,10 +150,11 @@ export function FastCard() {
       )}
       <button type="button" className="btn primary" disabled={busy} onClick={empezar}><Icon name="clock" size={18} />{target ? `Empezar ayuno de ${target} h` : 'Empezar ayuno libre'}</button>
       {lastDone && (
-        <span className="muted small">
-          Último: {horasMin(lastDone.ms)} {lastDone.libre ? '(libre)' : lastDone.ms >= lastDone.target * 3600e3 ? '✓ cumplido' : `(objetivo ${lastDone.target} h)`}, terminó {dayLabel(dayKey(lastDone.end)).toLowerCase()} {timeLabel(lastDone.end)}
+        <span className="muted small row between gap8 wrap"><span>
+          Último: {horasMin(lastDone.ms)} {lastDone.libre ? '(libre)' : lastDone.ms >= lastDone.target * 3600e3 ? '✓ cumplido' : `(objetivo ${lastDone.target} h)`}, terminó {dayLabel(dayKey(lastDone.end)).toLowerCase()} {timeLabel(lastDone.end)}</span>
         </span>
       )}
+      <Link to="/ayunos" className="small strong">Historial · cargar un ayuno pasado</Link>
     </section>
   );
 }

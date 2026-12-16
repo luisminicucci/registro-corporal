@@ -10,6 +10,7 @@ import History from './pages/History.jsx';
 import Body from './pages/Body.jsx';
 import Reports from './pages/Reports.jsx';
 import Settings from './pages/Settings.jsx';
+import Fasts from './pages/Fasts.jsx';
 
 const NAV = [
   { to: '/', label: 'Hoy', icon: 'home', end: true },
@@ -40,7 +41,7 @@ export default function App() {
     );
   }
 
-  const isForm = loc.pathname.startsWith('/registrar') || loc.pathname.startsWith('/comida/');
+  const isForm = loc.pathname.startsWith('/registrar') || loc.pathname.startsWith('/comida/') || loc.pathname.startsWith('/ayunos');
 
   return (
     <div className="shell">
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="/informes" element={<Reports />} />
           <Route path="/ajustes" element={<Settings />} />
           <Route path="/perfil" element={<Profile />} />
+          <Route path="/ayunos" element={<Fasts />} />
           <Route path="*" element={<Today />} />
         </Routes>
       </main>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { bmi, bmiLabel, dayLabel, dayKey, fmt, num, series, timeLabel, toLocalInput, trend } from '../lib.js';
 import { Icon, LineChart, PageHead } from '../ui.jsx';
@@ -9,7 +10,9 @@ export default function Body() {
   const { profile, metrics, addMetric, deleteMetric, setError } = useStore();
   const [kind, setKind] = useState('peso');
   const [value, setValue] = useState('');
-  const [when, setWhen] = useState(toLocalInput());
+  const [params] = useSearchParams();
+  const dia = params.get('dia');
+  const [when, setWhen] = useState(dia ? dia + 'T08:00' : toLocalInput());
   const [rango, setRango] = useState(90);
   const [busy, setBusy] = useState(false);
 

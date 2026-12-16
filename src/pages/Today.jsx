@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { addDays, dayKey, dayLabel, fmt, fmtL, mealLabel, sumItems, timeLabel, tragos, ZERO, lastNDays } from '../lib.js';
 import { Bar, Icon, Ring } from '../ui.jsx';
-import { FastCard, useFasts } from './Fast.jsx';
+import { FastCard, horasMin, useFasts } from './Fast.jsx';
 
 export const BEBIDAS = [
   { label: 'Cerveza (lata 473)', item: { name: 'Cerveza', quantity: 1, unit: 'lata 473 ml', grams: 473, kcal: 200, protein_g: 1.6, carbs_g: 17, fat_g: 0, fiber_g: 0, alcohol_g: 18.7 } },
@@ -19,7 +19,9 @@ export default function Today() {
   const day = params.get('dia') || today;
   const isToday = day === today;
   const [busy, setBusy] = useState(false);
-  const fastActive = useFasts().some((f) => !f.end);
+  const fasts = useFasts();
+  const fastActive = fasts.some((f) => !f.end);
+  const dayFasts = fasts.filter((f) => f.end && dayKey(f.end) === day);
 
   const t = totals[day] || { ...ZERO, agua: 0 };
   const goal = profile.kcal_goal || 2000;
@@ -61,14 +63,22 @@ export default function Today() {
       <div className="pagehead">
         <div className="daypicker">
           <button type="button" className="iconbtn" aria-label="Día anterior" onClick={() => goDay(addDays(day, -1))}><Icon name="left" size={20} /></button>
-          <div className="col">
-            <span className="muted small">{isToday ? new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) : ''}</span>
-            <h1>{dayLabel(day)}</h1>
-          </div>
+          <label className="col daypick" title="Elegir otro día">
+            <span className="muted small">{dayLabel(day, true) === dayLabel(day) ? new Date(day + 'T12:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'tocá para elegir otro día'}</span>
+            <h1>{dayLabel(day)} <Icon name="calendar" size={18} className="muted" /></h1>
+            <input type="date" className="dayinput" value={day} max={today} aria-label="Elegir día" onChange={(e) => e.target.value && goDay(e.target.value > today ? today : e.target.value)} />
+          </label>
           <button type="button" className="iconbtn" aria-label="Día siguiente" disabled={isToday} onClick={() => goDay(addDays(day, 1))}><Icon name="left" size={20} style={{ transform: 'scaleX(-1)' }} /></button>
         </div>
         <button type="button" className="btn primary desktop-only" onClick={() => nav('/registrar?voz=1' + (isToday ? '' : '&dia=' + day))}><Icon name="mic" size={20} />Registrar</button>
       </div>
+
+      {!isToday && (
+        <div className="pastbanner row between gap8">
+          <span className="small">Estás en <b>{dayLabel(day, true)}</b>. Lo que cargues acá (comidas, agua, alcohol, actividad, peso, ayuno) queda con esa fecha.</span>
+          <button type="button" className="btn small" onClick={() => goDay(today)}>Volver a hoy</button>
+        </div>
+      )}
 
       <div className="homegrid">
         <div className="stack16">
@@ -107,6 +117,16 @@ export default function Today() {
 
         <div className="stack16">
           {isToday && !fastActive && <FastCard />}
+          {!isToday && (
+            <section className="card stack8">
+              <span className="cardtitle row gap6"><Icon name="clock" size={18} className="fast-ic" />Ayuno</span>
+              {dayFasts.length === 0 && <span className="muted small">No hay un ayuno que haya terminado ese día.</span>}
+              {dayFasts.map((f) => (
+                <span key={f.id} className="small">{timeLabel(f.start)} → {timeLabel(f.end)} · <b>{horasMin(f.ms)}</b>{!f.libre && f.ms >= f.target * 3600e3 ? ' ✓' : ''}</span>
+              ))}
+              <Link to={'/ayunos?dia=' + day} className="btn small">{dayFasts.length ? 'Ver o corregir' : '+ Cargar ayuno de este día'}</Link>
+            </section>
+          )}
           <section className="card stack12">
             <div className="row between baseline">
               <span className="cardtitle row gap6"><Icon name="drop" size={18} className="water-ic" />Agua</span>
@@ -154,7 +174,7 @@ export default function Today() {
               <span className="cardtitle">Peso</span>
               <span className="muted small">{weightToday ? `${fmt(weightToday.value, 1)} kg registrado ${isToday ? 'hoy' : 'ese día'}` : isToday ? 'Todavía no te pesaste hoy' : 'Sin registro ese día'}</span>
             </div>
-            <Link to="/cuerpo" className="btn small">{weightToday ? 'Ver' : 'Registrar'}</Link>
+            <Link to={'/cuerpo' + (isToday ? '' : '?dia=' + day)} className="btn small">{weightToday ? 'Ver' : 'Registrar'}</Link>
           </section>
         </div>
       </div>
