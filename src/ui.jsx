@@ -231,3 +231,32 @@ export function useSpeech({ onText }) {
   function stop() { recRef.current?.stop(); }
   return { listening, interim, err, start, stop };
 }
+
+// ───────── Hora en 24 h ─────────
+// Los campos nativos de hora muestran AM/PM según el idioma de la compu o el celu.
+// Estos siempre muestran 24 h: horas 00–23 y minutos 00–59.
+const H24 = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const M60 = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+// value / onChange en formato "HH:MM"
+export function Time24({ value, onChange, className = '' }) {
+  const [h = '00', m = '00'] = String(value || '00:00').split(':');
+  return (
+    <span className={'time24 ' + className}>
+      <select aria-label="Hora" value={h.padStart(2, '0')} onChange={(e) => onChange(`${e.target.value}:${m}`)}>{H24.map((x) => <option key={x}>{x}</option>)}</select>
+      <b>:</b>
+      <select aria-label="Minutos" value={m.slice(0, 2).padStart(2, '0')} onChange={(e) => onChange(`${h}:${e.target.value}`)}>{M60.map((x) => <option key={x}>{x}</option>)}</select>
+    </span>
+  );
+}
+
+// value / onChange en formato "YYYY-MM-DDTHH:MM" (como datetime-local)
+export function DateTime24({ value, onChange, className = '', max }) {
+  const [d = '', t = '00:00'] = String(value || '').split('T');
+  return (
+    <span className={'datetime24 ' + className}>
+      <input type="date" value={d} max={max} onChange={(e) => e.target.value && onChange(`${e.target.value}T${t.slice(0, 5)}`)} />
+      <Time24 value={t.slice(0, 5)} onChange={(nt) => onChange(`${d}T${nt}`)} />
+    </span>
+  );
+}

@@ -297,3 +297,11 @@ code { background: var(--line-soft); padding: 2px 6px; border-radius: 6px; }
 .btn.link.danger { color: var(--danger); }
 .duprow { align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--line-soft); }
 .duprow input { margin-top: 2px; }
+
+/* Hora en 24 h */
+.datetime24 { display: flex; gap: 8px; align-items: center; width: 100%; }
+.datetime24 > input { flex: 1 1 auto; min-width: 0; }
+.time24 { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.time24 select { width: auto !important; min-width: 64px; padding: 0 8px !important; text-align: center; font-variant-numeric: tabular-nums; }
+.time24 b { font-weight: 600; }
+.field .datetime24 input, .field .time24 select { font-size: 15px; }

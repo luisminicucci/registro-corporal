@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { addDays, dayKey, dayLabel, timeLabel, toLocalInput } from '../lib.js';
-import { Icon, PageHead } from '../ui.jsx';
+import { Icon, PageHead, DateTime24 } from '../ui.jsx';
 import { PROTOCOLOS, horasMin, useFasts } from './Fast.jsx';
 
 // Historial de ayunos: cargar uno pasado, corregir inicio/fin/objetivo, o borrarlo.
@@ -24,8 +24,8 @@ function FastEditor({ initial, onSave, onCancel, onDelete, busy }) {
   return (
     <div className="stack12 fastedit">
       <div className="grid2">
-        <label className="field">Empezó<input type="datetime-local" value={f.start} onChange={(ev) => setF({ ...f, start: ev.target.value })} /></label>
-        <label className="field">Terminó<input type="datetime-local" value={f.end} onChange={(ev) => setF({ ...f, end: ev.target.value })} /></label>
+        <label className="field">Empezó<DateTime24 value={f.start} onChange={(v) => setF({ ...f, start: v })} /></label>
+        <label className="field">Terminó<DateTime24 value={f.end} onChange={(v) => setF({ ...f, end: v })} /></label>
       </div>
       <div className="stack8">
         <span className="field">Objetivo</span>

@@ -37,7 +37,7 @@ export function dayLabel(key, long = false) {
     : `${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
 }
 export const shortDate = (key) => { const d = startOfDay(key); return `${d.getDate()}/${d.getMonth() + 1}`; };
-export const timeLabel = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+export const timeLabel = (iso) => new Date(iso).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 export const fmt = (n, dec = 0) =>
   n == null || Number.isNaN(Number(n)) ? '–' : Number(n).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });

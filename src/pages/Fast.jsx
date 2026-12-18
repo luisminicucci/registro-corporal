@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { fmt, sumItems, timeLabel, dayLabel, dayKey, toLocalInput } from '../lib.js';
-import { Icon } from '../ui.jsx';
+import { Icon, DateTime24 } from '../ui.jsx';
 
 // Ayuno intermitente. Cada ayuno es una fila en peso_metrics:
 // kind = 'ayuno', measured_at = inicio, value = objetivo en horas, meta.end = fin (null mientras está en curso).
@@ -120,7 +120,7 @@ export function FastCard() {
         <span className="muted small">Empezó {dayLabel(dayKey(active.start)).toLowerCase()} a las {timeLabel(active.start)}<br />Si registrás una comida, el ayuno termina solo</span>
         {editing ? (
           <div className="row gap8 wrap">
-            <input type="datetime-local" className="inline-input grow" value={startEdit} onChange={(e) => setStartEdit(e.target.value)} />
+            <DateTime24 className="grow" value={startEdit} onChange={setStartEdit} />
             <button type="button" className="btn small primary" disabled={busy} onClick={() => run(async () => { await updateMetric(active.id, { measured_at: new Date(startEdit).toISOString() }); setEditing(false); })}>Guardar</button>
             <button type="button" className="btn small link" onClick={() => setEditing(false)}>Cancelar</button>
           </div>

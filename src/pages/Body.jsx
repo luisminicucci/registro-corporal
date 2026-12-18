@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { bmi, bmiLabel, dayLabel, dayKey, fmt, num, series, timeLabel, toLocalInput, trend } from '../lib.js';
-import { Icon, LineChart, PageHead } from '../ui.jsx';
+import { Icon, LineChart, PageHead, DateTime24 } from '../ui.jsx';
 
 const RANGOS = [{ d: 30, l: '1 mes' }, { d: 90, l: '3 meses' }, { d: 365, l: '1 año' }, { d: 0, l: 'Todo' }];
 
@@ -77,7 +77,7 @@ export default function Body() {
             <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} placeholder={kind === 'peso' ? fmt(last, 1) : ''} required />
           </label>
           <label className="field compact">Fecha y hora
-            <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+            <DateTime24 value={when} onChange={setWhen} />
           </label>
         </div>
         <button className="btn primary" disabled={busy}><Icon name="plus" size={18} />Guardar {kind}</button>

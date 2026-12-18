@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, useStore } from '../store.jsx';
 import { supabase } from '../supabase.js';
 import { fmt, fmtL } from '../lib.js';
-import { Icon, PageHead } from '../ui.jsx';
+import { Icon, PageHead, Time24 } from '../ui.jsx';
 import Duplicates from './Duplicates.jsx';
 
 function b64ToUint8(b64) {
@@ -84,8 +84,8 @@ export default function Settings() {
         <label className="check"><input type="checkbox" checked={r.on} onChange={(e) => setR({ ...r, on: e.target.checked })} />Avisarme si vengo atrasado con el agua</label>
         {r.on && (
           <div className="grid3">
-            <label className="field">Desde<input type="time" value={r.start} onChange={(e) => setR({ ...r, start: e.target.value })} /></label>
-            <label className="field">Hasta<input type="time" value={r.end} onChange={(e) => setR({ ...r, end: e.target.value })} /></label>
+            <label className="field">Desde<Time24 value={r.start} onChange={(v) => setR({ ...r, start: v })} /></label>
+            <label className="field">Hasta<Time24 value={r.end} onChange={(v) => setR({ ...r, end: v })} /></label>
             <label className="field">Cada
               <select value={r.every} onChange={(e) => setR({ ...r, every: Number(e.target.value) })}>
                 {[45, 60, 90, 120, 180].map((m) => <option key={m} value={m}>{m < 60 ? m + ' min' : m / 60 + ' h'}</option>)}

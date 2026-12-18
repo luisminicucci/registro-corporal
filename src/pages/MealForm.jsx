@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, useStore } from '../store.jsx';
-import { MEAL_TYPES, copyItem, dayKey, fmt, frequentMeals, guessMealType, matchFoods, mealLabel, nowLocalString, num, sumItems, toLocalInput } from '../lib.js';
-import { Icon, speechSupported, useSpeech } from '../ui.jsx';
+import { MEAL_TYPES, copyItem, dayKey, fmt, frequentMeals, guessMealType, matchFoods, mealLabel, nowLocalString, num, sumItems, timeLabel, toLocalInput } from '../lib.js';
+import { Icon, speechSupported, useSpeech, DateTime24 } from '../ui.jsx';
 
 const NUTS = [
   { k: 'protein_g', l: 'Prot.' },
@@ -119,7 +119,7 @@ export default function MealForm() {
       const at = new Date(when).toISOString();
       if (items.length && !existing) {
         const dup = await findDuplicateMeal(at, items).catch(() => null);
-        if (dup && !window.confirm(`Ya hay una comida igual registrada a las ${new Date(dup.eaten_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })} (quizás la cargaste desde el otro dispositivo).\n\n¿La guardo de nuevo igual?`)) {
+        if (dup && !window.confirm(`Ya hay una comida igual registrada a las ${timeLabel(dup.eaten_at)} (quizás la cargaste desde el otro dispositivo).\n\n¿La guardo de nuevo igual?`)) {
           setBusy(''); return;
         }
       }
@@ -275,7 +275,7 @@ export default function MealForm() {
       {(items.length > 0 || hasExtras || existing) && (
         <>
           <label className="field">Fecha y hora
-            <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+            <DateTime24 value={when} onChange={setWhen} />
           </label>
           <div className="formactions">
             <button type="button" className="btn primary grow" disabled={!!busy} onClick={guardar}>
