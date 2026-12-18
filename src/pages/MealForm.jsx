@@ -23,7 +23,7 @@ export default function MealForm() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const nav = useNavigate();
-  const { meals, saveMeal, deleteMeal, addMetric, lastWeight } = useStore();
+  const { meals, saveMeal, deleteMeal, addMetric, lastWeight, findDuplicateMeal } = useStore();
   const existing = id ? meals.find((m) => m.id === id) : null;
 
   const dia = params.get('dia');
@@ -117,6 +117,12 @@ export default function MealForm() {
     setBusy('save'); setMsg('');
     try {
       const at = new Date(when).toISOString();
+      if (items.length && !existing) {
+        const dup = await findDuplicateMeal(at, items).catch(() => null);
+        if (dup && !window.confirm(`Ya hay una comida igual registrada a las ${new Date(dup.eaten_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })} (quizás la cargaste desde el otro dispositivo).\n\n¿La guardo de nuevo igual?`)) {
+          setBusy(''); return;
+        }
+      }
       if (items.length) {
         await saveMeal({
           id: existing?.id, eaten_at: at, meal_type: mealType, raw_text: text || null, source,

@@ -11,6 +11,7 @@ import Body from './pages/Body.jsx';
 import Reports from './pages/Reports.jsx';
 import Settings from './pages/Settings.jsx';
 import Fasts from './pages/Fasts.jsx';
+import Duplicates from './pages/Duplicates.jsx';
 
 const NAV = [
   { to: '/', label: 'Hoy', icon: 'home', end: true },
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/ajustes" element={<Settings />} />
           <Route path="/perfil" element={<Profile />} />
           <Route path="/ayunos" element={<Fasts />} />
+          <Route path="/repetidos" element={<div className="page formpage"><Duplicates /></div>} />
           <Route path="*" element={<Today />} />
         </Routes>
       </main>

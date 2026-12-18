@@ -4,6 +4,7 @@ import { api, useStore } from '../store.jsx';
 import { supabase } from '../supabase.js';
 import { fmt, fmtL } from '../lib.js';
 import { Icon, PageHead } from '../ui.jsx';
+import Duplicates from './Duplicates.jsx';
 
 function b64ToUint8(b64) {
   const pad = '='.repeat((4 - (b64.length % 4)) % 4);
@@ -99,6 +100,8 @@ export default function Settings() {
           {pushOk && <button type="button" className="btn" onClick={probar}>Probar aviso</button>}
         </div>
       </form>
+
+      <div id="repetidos"><Duplicates /></div>
 
       <section className="card stack8">
         <span className="cardtitle">Instalar en el celular</span>

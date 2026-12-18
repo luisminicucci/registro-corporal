@@ -22,6 +22,7 @@ export default function Profile({ first = false }) {
     alcohol_week_limit: p.alcohol_week_limit ?? 7
   });
   const [touched, setTouched] = useState(!first);
+  const [weightEdited, setWeightEdited] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -52,7 +53,8 @@ export default function Profile({ first = false }) {
         alcohol_week_limit: num(f.alcohol_week_limit) ?? 7,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       });
-      if (w && w !== lastWeight) await addMetric('peso', w, { unit: 'kg' });
+      // Solo anotamos peso si lo cambiaste acá (antes, guardar el perfil con datos viejos sumaba un peso repetido).
+      if (w && (first || weightEdited) && w !== lastWeight) await addMetric('peso', w, { unit: 'kg' });
       if (first) nav('/');
       else setMsg('Guardado.');
     } catch (err) {
@@ -83,7 +85,7 @@ export default function Profile({ first = false }) {
             <input inputMode="decimal" value={f.height_cm} onChange={set('height_cm')} placeholder="175" required />
           </label>
           <label className="field">Peso actual (kg)
-            <input inputMode="decimal" value={f.weight} onChange={set('weight')} placeholder="95,5" required />
+            <input inputMode="decimal" value={f.weight} onChange={(e) => { setWeightEdited(true); set('weight')(e); }} placeholder="95,5" required />
           </label>
         </div>
         <label className="field">Peso objetivo (kg)

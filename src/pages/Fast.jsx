@@ -67,7 +67,7 @@ function useNow(every = 30000) {
 }
 
 export function FastCard() {
-  const { meals, addMetric, updateMetric, deleteMetric, setError } = useStore();
+  const { meals, addMetric, updateMetric, deleteMetric, setError, activeFastOnServer, loadAll } = useStore();
   const fasts = useFasts();
   const tick = useNow();
   const now = Math.max(tick, Date.now());
@@ -89,7 +89,11 @@ export function FastCard() {
   function empezar() {
     try { localStorage.setItem('ayuno-objetivo', String(target)); } catch { /* sin almacenamiento */ }
     const inicio = desde === 'comida' && lastMeal ? new Date(lastMeal.eaten_at) : new Date();
-    run(() => addMetric('ayuno', target, { unit: 'h', measured_at: inicio.toISOString(), meta: { end: null } }));
+    run(async () => {
+      // Si ya se empezó un ayuno desde el otro dispositivo, no creamos otro.
+      if (await activeFastOnServer().catch(() => null)) { await loadAll(); return; }
+      await addMetric('ayuno', target, { unit: 'h', measured_at: inicio.toISOString(), meta: { end: null } });
+    });
   }
 
   if (active) {

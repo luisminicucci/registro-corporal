@@ -7,7 +7,7 @@ import { Icon, LineChart, PageHead } from '../ui.jsx';
 const RANGOS = [{ d: 30, l: '1 mes' }, { d: 90, l: '3 meses' }, { d: 365, l: '1 año' }, { d: 0, l: 'Todo' }];
 
 export default function Body() {
-  const { profile, metrics, addMetric, deleteMetric, setError } = useStore();
+  const { profile, metrics, addMetric, deleteMetric, setError, fetchNear } = useStore();
   const [kind, setKind] = useState('peso');
   const [value, setValue] = useState('');
   const [params] = useSearchParams();
@@ -42,6 +42,10 @@ export default function Body() {
     if (!v) return;
     setBusy(true);
     try {
+      const at = new Date(when);
+      const near = await fetchNear('peso_metrics', 'measured_at', at, 12 * 60, (q) => q.eq('kind', kind)).catch(() => []);
+      const igual = near.find((m) => dayKey(m.measured_at) === dayKey(at) && Math.abs(Number(m.value) - v) < 0.05);
+      if (igual && !window.confirm(`Ya tenés ${fmt(v, 1)} ${unit} anotado ese día a las ${timeLabel(igual.measured_at)}. ¿Lo guardo de nuevo?`)) { setBusy(false); return; }
       await addMetric(kind, v, { unit, measured_at: new Date(when).toISOString() });
       setValue('');
       setWhen(toLocalInput());

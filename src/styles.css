@@ -295,3 +295,5 @@ code { background: var(--line-soft); padding: 2px 6px; border-radius: 6px; }
 .fastrow svg { flex: none; }
 .col-stretch { display: block; }
 .btn.link.danger { color: var(--danger); }
+.duprow { align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--line-soft); }
+.duprow input { margin-top: 2px; }

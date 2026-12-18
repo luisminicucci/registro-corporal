@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { addDays, dayKey, dayLabel, fmt, fmtL, mealLabel, sumItems, timeLabel, tragos, ZERO, lastNDays } from '../lib.js';
 import { Bar, Icon, Ring } from '../ui.jsx';
 import { FastCard, horasMin, useFasts } from './Fast.jsx';
+import { findDuplicates } from './Duplicates.jsx';
 
 export const BEBIDAS = [
   { label: 'Cerveza (lata 473)', item: { name: 'Cerveza', quantity: 1, unit: 'lata 473 ml', grams: 473, kcal: 200, protein_g: 1.6, carbs_g: 17, fat_g: 0, fiber_g: 0, alcohol_g: 18.7 } },
@@ -20,6 +21,7 @@ export default function Today() {
   const isToday = day === today;
   const [busy, setBusy] = useState(false);
   const fasts = useFasts();
+  const dupCount = useMemo(() => findDuplicates(meals, metrics).length, [meals, metrics]);
   const fastActive = fasts.some((f) => !f.end);
   const dayFasts = fasts.filter((f) => f.end && dayKey(f.end) === day);
 
@@ -73,6 +75,12 @@ export default function Today() {
         <button type="button" className="btn primary desktop-only" onClick={() => nav('/registrar?voz=1' + (isToday ? '' : '&dia=' + day))}><Icon name="mic" size={20} />Registrar</button>
       </div>
 
+      {dupCount > 0 && (
+        <div className="pastbanner row between gap8">
+          <span className="small">Hay <b>{dupCount}</b> registro{dupCount === 1 ? '' : 's'} que parece{dupCount === 1 ? '' : 'n'} cargado{dupCount === 1 ? '' : 's'} dos veces.</span>
+          <Link to="/repetidos" className="btn small">Revisar</Link>
+        </div>
+      )}
       {!isToday && (
         <div className="pastbanner row between gap8">
           <span className="small">Estás en <b>{dayLabel(day, true)}</b>. Lo que cargues acá (comidas, agua, alcohol, actividad, peso, ayuno) queda con esa fecha.</span>

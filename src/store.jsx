@@ -3,6 +3,13 @@ import { supabase } from './supabase.js';
 import { dailyTotals } from './lib.js';
 
 const Ctx = createContext(null);
+
+// Huella de una comida: alimentos (sin tildes ni mayúsculas) y calorías totales.
+export function mealKey(items) {
+  const n = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const list = items || [];
+  return list.map((i) => n(i.name)).sort().join('|') + '#' + Math.round(list.reduce((s, i) => s + (Number(i.kcal) || 0), 0));
+}
 export const useStore = () => useContext(Ctx);
 
 // Cuántos días hacia atrás traemos (alcanza para tendencias e informes).
@@ -84,13 +91,52 @@ export function StoreProvider({ children }) {
     else if (session === null) { setProfile(undefined); setMeals([]); setMetrics([]); }
   }, [session, loadAll]);
 
-  // Al volver a la app (por ejemplo, de la compu al celu), refrescamos.
+  // Mantener sincronizado entre dispositivos: refrescamos al volver a la app o a la ventana,
+  // al recuperar conexión y cada minuto mientras está a la vista. Así la PC ve lo que cargaste en el celu y al revés.
+  const lastLoad = useRef(0);
   useEffect(() => {
     if (!session) return;
-    const onFocus = () => document.visibilityState === 'visible' && loadAll();
-    document.addEventListener('visibilitychange', onFocus);
-    return () => document.removeEventListener('visibilitychange', onFocus);
+    const refresh = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastLoad.current < 5000) return;
+      lastLoad.current = Date.now();
+      loadAll();
+      navigator.serviceWorker?.getRegistration?.().then((r) => r?.update()).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('online', refresh);
+    const t = setInterval(refresh, 60000);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('online', refresh);
+      clearInterval(t);
+    };
   }, [session, loadAll]);
+
+  // Datos frescos del servidor alrededor de un momento (para no duplicar algo cargado desde otro dispositivo).
+  const fetchNear = useCallback(async (table, col, at, minutes, extra = (q) => q) => {
+    const t = new Date(at).getTime();
+    const sel = table === 'peso_meals' ? '*, items:peso_meal_items(*)' : '*';
+    const { data, error: e } = await extra(supabase.from(table).select(sel)
+      .gte(col, new Date(t - minutes * 60000).toISOString()).lte(col, new Date(t + minutes * 60000).toISOString()));
+    if (e) throw e;
+    return data || [];
+  }, []);
+
+  // Busca en el servidor una comida igual (mismos alimentos) cargada 20 min antes o después.
+  const findDuplicateMeal = useCallback(async (eatenAt, items) => {
+    const key = mealKey(items);
+    const near = await fetchNear('peso_meals', 'eaten_at', eatenAt, 20);
+    return near.find((m) => mealKey(m.items) === key) || null;
+  }, [fetchNear]);
+
+  // Ayuno en curso según el servidor (por si se empezó en el otro dispositivo).
+  const activeFastOnServer = useCallback(async () => {
+    const { data, error: e } = await supabase.from('peso_metrics').select('*').eq('kind', 'ayuno').is('meta->>end', null).order('measured_at', { ascending: false }).limit(1);
+    if (e) throw e;
+    return data?.[0] || null;
+  }, []);
 
   // ───────── Acciones ─────────
 
@@ -169,9 +215,9 @@ export function StoreProvider({ children }) {
     const lastWeight = weights[0] ? Number(weights[0].value) : profile?.start_weight ? Number(profile.start_weight) : null;
     return {
       session, profile, meals, metrics, totals, lastWeight, error, setError, loadAll,
-      saveProfile, saveMeal, deleteMeal, addMetric, updateMetric, deleteMetric
+      saveProfile, saveMeal, deleteMeal, addMetric, updateMetric, deleteMetric, findDuplicateMeal, activeFastOnServer, fetchNear
     };
-  }, [session, profile, meals, metrics, error, loadAll, saveProfile, saveMeal, deleteMeal, addMetric, updateMetric, deleteMetric]);
+  }, [session, profile, meals, metrics, error, loadAll, saveProfile, saveMeal, deleteMeal, addMetric, updateMetric, deleteMetric, findDuplicateMeal, activeFastOnServer, fetchNear]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
